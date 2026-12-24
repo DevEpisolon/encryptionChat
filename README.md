@@ -2,10 +2,9 @@
 
 A small terminal chat app in Python where messages are encrypted on the sender's machine with AES-256-GCM, so the server that relays them can't read them.
 
-<!-- Add the screenshots to images/, then remove these comment markers.
-![Server, Alice and Bob side by side](images/chat-demo.png)
+![Server log, Alice and Bob](images/chat-demo.png)
+
 ![Red warning after a wrong password](images/wrong-password.png)
--->
 
 ## Features
 
@@ -80,11 +79,15 @@ Limitations:
 4. Right-click one of the packets and choose **Follow > TCP Stream**. The message is readable.
 5. Restart both clients without `--insecure`, send the same message, and follow the new stream. The `body` is now hex, and its first characters match the preview in the server log.
 
-<!-- Add the screenshots to images/, then remove these comment markers.
-| `--insecure` | Encrypted |
-|---|---|
-| ![Plaintext in Wireshark](images/wireshark-insecure.png) | ![Ciphertext in Wireshark](images/wireshark-encrypted.png) |
--->
+Both screenshots show the same message from Alice, "hey, you still free to look at the lab report tonight?". The text column on the right is what someone on the network could read.
+
+**With `--insecure`:** the message is readable.
+
+![Plaintext message in Wireshark](images/wireshark-insecure.png)
+
+**Encrypted:** the `body` is only hex.
+
+![Encrypted message in Wireshark](images/wireshark-encrypted.png)
 
 ## How to run
 
