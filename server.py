@@ -12,7 +12,12 @@ import socket
 import threading
 from datetime import datetime
 
+from rich.console import Console
+from rich.text import Text
+
 MAX_LINE = 64 * 1024  # longest line we accept, so a client can't fill our memory
+
+console = Console(highlight=False)
 
 clients = {}  # socket -> username
 clients_lock = threading.Lock()  # many threads use `clients`, so guard it
@@ -57,11 +62,14 @@ def register(sock, name):
 
 
 def log_message(name, time, packet):
+    """Show who sent what and when. repr() (!r) makes control characters harmless."""
     body = packet["body"]
+    line = Text.assemble((f"[{time}] ", "dim"), (name, "bold cyan"), " → ")
     if packet.get("encrypted"):
-        print(f"{time} {name}: ciphertext {body[:32]!r}... ({len(body) // 2} bytes)")
+        line.append(f"ciphertext {body[:32]!r}… ({len(body) // 2} bytes)", style="green")
     else:
-        print(f"{time} {name}: PLAINTEXT {body[:60]!r}")
+        line.append(f"PLAINTEXT {body[:60]!r}", style="bold red")
+    console.print(line)
 
 
 def handle_client(sock):
@@ -79,7 +87,7 @@ def handle_client(sock):
             send_packet(sock, {"type": "error", "text": error})
             return
         name = packet["name"]
-        print(f"+ {name} joined")
+        console.print(f"→ {name} joined", style="dim")
         broadcast({"type": "join", "name": name}, sock)
 
         # After that, relay messages until the client disconnects.
@@ -97,7 +105,7 @@ def handle_client(sock):
             clients.pop(sock, None)
         sock.close()
         if name:
-            print(f"- {name} left")
+            console.print(f"← {name} left", style="dim")
             broadcast({"type": "leave", "name": name}, sock)
 
 
@@ -108,13 +116,13 @@ def main():
     args = parser.parse_args()
 
     with socket.create_server((args.host, args.port)) as listener:
-        print(f"Listening on {args.host}:{args.port} (Ctrl+C to stop)")
+        console.print(f"Listening on {args.host}:{args.port} (Ctrl+C to stop)", style="bold")
         try:
             while True:
                 sock, _ = listener.accept()
                 threading.Thread(target=handle_client, args=(sock,), daemon=True).start()
         except KeyboardInterrupt:
-            print("\nServer stopped.")
+            console.print("\nServer stopped.")
 
 
 if __name__ == "__main__":
