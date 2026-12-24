@@ -1,4 +1,4 @@
-# 🔒 Encrypted Chat
+# Encryption Chat
 
 A small terminal chat app in Python where messages are encrypted on the sender's machine with AES-256-GCM, so the server that relays them can't read them.
 
