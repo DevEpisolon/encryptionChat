@@ -1,5 +1,8 @@
 """Chat server: accepts clients and relays each message to everyone else.
 
+The server has no key and never imports crypto_utils, so for encrypted messages
+all it can do is forward the bytes and show a hex preview of them.
+
 Wire format: one JSON object per line (newline-delimited JSON over TCP).
 """
 
@@ -54,7 +57,11 @@ def register(sock, name):
 
 
 def log_message(name, time, packet):
-    print(f"{time} {name}: {packet['body']!r}")
+    body = packet["body"]
+    if packet.get("encrypted"):
+        print(f"{time} {name}: ciphertext {body[:32]!r}... ({len(body) // 2} bytes)")
+    else:
+        print(f"{time} {name}: PLAINTEXT {body[:60]!r}")
 
 
 def handle_client(sock):
